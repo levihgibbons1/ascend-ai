@@ -1,4 +1,5 @@
 import Foundation
+import Supabase
 
 @Observable
 final class DashboardViewModel {
