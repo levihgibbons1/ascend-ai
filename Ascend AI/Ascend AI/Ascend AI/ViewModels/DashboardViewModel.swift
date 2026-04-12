@@ -52,12 +52,13 @@ final class DashboardViewModel {
     }
 
     func load() async {
-        guard let userId = SupabaseService.shared.client.auth.currentSession?.user.id else {
-            error = "Not signed in"
-            return
-        }
         isLoading = true
         error = nil
+        guard let userId = SupabaseService.shared.client.auth.currentSession?.user.id else {
+            error = "Not signed in"
+            isLoading = false
+            return
+        }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let sixDaysAgo = calendar.date(byAdding: .day, value: -6, to: Date()) ?? Date()
@@ -79,14 +80,12 @@ final class DashboardViewModel {
 
     func toggleTask(_ task: AscendTask) async {
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
-        tasks[index].completed.toggle()
+        let newValue = !tasks[index].completed
+        tasks[index].completed = newValue
         do {
-            try await SupabaseService.shared.updateTaskCompletion(
-                taskId: task.id,
-                completed: tasks[index].completed
-            )
+            try await SupabaseService.shared.updateTaskCompletion(taskId: task.id, completed: newValue)
         } catch {
-            tasks[index].completed.toggle()
+            tasks[index].completed = !newValue
             self.error = "Couldn't update task. Try again."
         }
     }

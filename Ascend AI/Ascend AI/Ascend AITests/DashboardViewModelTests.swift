@@ -45,7 +45,9 @@ final class DashboardViewModelTests: XCTestCase {
 
     func testTodayDotCompleteWhenAllTasksDone() {
         let vm = DashboardViewModel()
-        let today = Date()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let today = calendar.startOfDay(for: Date())
         vm.weekTaskHistory = [
             makeTask(date: today, completed: true),
             makeTask(date: today, completed: true)
@@ -55,7 +57,9 @@ final class DashboardViewModelTests: XCTestCase {
 
     func testTodayDotInProgressWhenSomePending() {
         let vm = DashboardViewModel()
-        let today = Date()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let today = calendar.startOfDay(for: Date())
         vm.weekTaskHistory = [
             makeTask(date: today, completed: true),
             makeTask(date: today, completed: false)
@@ -72,7 +76,7 @@ final class DashboardViewModelTests: XCTestCase {
         let vm = DashboardViewModel()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: Date())!
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: Date()))!
         vm.weekTaskHistory = [
             makeTask(date: yesterday, completed: true),
             makeTask(date: yesterday, completed: true)
@@ -84,7 +88,7 @@ final class DashboardViewModelTests: XCTestCase {
         let vm = DashboardViewModel()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: Date())!
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: Date()))!
         vm.weekTaskHistory = [
             makeTask(date: yesterday, completed: false)
         ]
