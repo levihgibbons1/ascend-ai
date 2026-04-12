@@ -10,7 +10,7 @@ struct NextAnalysisCardView: View {
     }
 
     private var isUnlocked: Bool {
-        guard let days = daysSinceLastAnalysis else { return true }
+        guard let days = daysSinceLastAnalysis else { return false }
         return days >= 7
     }
 

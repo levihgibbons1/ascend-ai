@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DashboardView: View {
     @Environment(DashboardViewModel.self) private var viewModel
-    @AppStorage("onboardingComplete") private var onboardingComplete = false
     @State private var displayedScore: Int = 0
 
     var body: some View {
@@ -32,7 +31,7 @@ struct DashboardView: View {
             }
         }
         .onAppear {
-            if viewModel.hasSeenDashboard {
+            if viewModel.hasSeenDashboard && viewModel.currentScore > 0 {
                 displayedScore = viewModel.currentScore
             }
         }
