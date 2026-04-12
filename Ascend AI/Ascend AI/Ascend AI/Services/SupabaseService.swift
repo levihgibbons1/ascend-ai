@@ -73,6 +73,7 @@ final class SupabaseService {
     func fetchTasks(userId: UUID, date: Date) async throws -> [AscendTask] {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = TimeZone(identifier: "UTC")!
         let dateString = formatter.string(from: date)
         return try await client
             .from("tasks")
