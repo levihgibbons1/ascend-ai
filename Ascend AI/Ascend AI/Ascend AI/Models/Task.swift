@@ -7,7 +7,7 @@ struct AscendTask: Codable, Identifiable {
     let title: String
     var completed: Bool
     let date: Date
-    var slot: String
+    let slot: String
 
     enum CodingKeys: String, CodingKey {
         case id
