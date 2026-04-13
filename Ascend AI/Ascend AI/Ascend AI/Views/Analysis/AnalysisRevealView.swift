@@ -7,6 +7,7 @@ struct AnalysisRevealView: View {
 
     @State private var displayScore: Int = 0
     @State private var contentVisible: Bool = false
+    @State private var scoreTimer: Timer? = nil
 
     var body: some View {
         ZStack {
@@ -91,6 +92,10 @@ struct AnalysisRevealView: View {
         .onAppear {
             withAnimation(.easeIn(duration: 0.4)) { contentVisible = true }
             startCounter(to: feedback.score)
+        }
+        .onDisappear {
+            scoreTimer?.invalidate()
+            scoreTimer = nil
         }
         .onChange(of: analysisVm.routineReady) { _, ready in
             if ready { onNext() }
@@ -210,7 +215,7 @@ struct AnalysisRevealView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, Theme.Spacing.md)
             .background(Theme.Colors.accent)
             .foregroundColor(.black)
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.button))
@@ -229,17 +234,17 @@ struct AnalysisRevealView: View {
     }
 
     private func startCounter(to target: Int) {
+        scoreTimer?.invalidate()
         let steps = min(target, 50)
         let interval: Double = 1.5 / Double(steps)
         var step = 0
-        Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { timer in
+        scoreTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
             step += 1
-            DispatchQueue.main.async {
-                self.displayScore = Int(Double(target) * Double(step) / Double(steps))
-                if step >= steps {
-                    self.displayScore = target
-                    timer.invalidate()
-                }
+            self.displayScore = Int(Double(target) * Double(step) / Double(steps))
+            if step >= steps {
+                self.displayScore = target
+                self.scoreTimer?.invalidate()
+                self.scoreTimer = nil
             }
         }
     }

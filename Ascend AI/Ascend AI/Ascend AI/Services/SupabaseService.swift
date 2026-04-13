@@ -87,6 +87,19 @@ final class SupabaseService {
             .execute()
     }
 
+    func deleteTasksForDate(userId: UUID, date: Date) async throws {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = TimeZone(identifier: "UTC")!
+        let dateString = formatter.string(from: date)
+        try await client
+            .from("tasks")
+            .delete()
+            .eq("user_id", value: userId.uuidString)
+            .eq("date", value: dateString)
+            .execute()
+    }
+
     func fetchTasks(userId: UUID, date: Date) async throws -> [AscendTask] {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]

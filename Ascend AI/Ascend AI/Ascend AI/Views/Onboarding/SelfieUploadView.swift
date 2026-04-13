@@ -27,21 +27,20 @@ struct SelfieUploadView: View {
                 .padding(.bottom, 24)
 
                 Text("Let's Analyze Your Face")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(Theme.Typography.displayMedium())
                     .foregroundColor(Theme.Colors.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 10)
 
                 Text("Take a selfie for your Ascend analysis. Your photo is private and never shared.")
-                    .font(.system(size: 15))
+                    .font(Theme.Typography.bodyMedium())
                     .foregroundColor(Theme.Colors.textSecondary)
                     .lineSpacing(4)
                     .padding(.bottom, 36)
 
-                // Selfie circle
                 ZStack {
                     Circle()
-                        .fill(Color(hex: "111111"))
+                        .fill(Theme.Colors.surface)
                         .frame(width: 200, height: 200)
                         .overlay(
                             Circle()
@@ -83,12 +82,12 @@ struct SelfieUploadView: View {
                 .padding(.bottom, 16)
 
                 Text("🔒 Private & encrypted — never shared")
-                    .font(.system(size: 12))
+                    .font(Theme.Typography.caption())
                     .foregroundColor(Theme.Colors.textTertiary)
 
                 #if DEBUG
                 Button("Skip (Debug)") { onNext() }
-                    .font(.system(size: 12))
+                    .font(Theme.Typography.caption())
                     .foregroundColor(Theme.Colors.textTertiary)
                     .padding(.top, 8)
                 #endif

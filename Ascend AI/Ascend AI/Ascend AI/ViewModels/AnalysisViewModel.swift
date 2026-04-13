@@ -83,6 +83,7 @@ final class AnalysisViewModel {
             let routine = Routine(id: UUID(), userId: userId, generatedAt: today, planJson: routineTasks)
 
             do {
+                try? await SupabaseService.shared.deleteTasksForDate(userId: userId, date: today)
                 try await SupabaseService.shared.insertTasks(tasks)
                 try? await SupabaseService.shared.insertRoutine(routine)
             } catch {
