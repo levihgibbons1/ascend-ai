@@ -20,23 +20,46 @@ struct SparklineView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("30-DAY TREND")
-                .font(Theme.Typography.caption())
-                .foregroundColor(Theme.Colors.textTertiary)
-                .kerning(1.5)
-
-            sparkline
-                .frame(height: 38)
-
-            if !trendLabel.isEmpty {
-                Text(trendLabel)
-                    .font(Theme.Typography.caption())
-                    .fontWeight(.semibold)
-                    .foregroundColor(trendColor)
+        Group {
+            if scores.count >= 2 {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("30-DAY TREND")
+                        .font(Theme.Typography.caption())
+                        .foregroundColor(Theme.Colors.textTertiary)
+                        .kerning(1.5)
+                    chartArea
+                        .frame(height: 38)
+                    Text(trendLabel)
+                        .font(Theme.Typography.caption())
+                        .fontWeight(.semibold)
+                        .foregroundColor(trendColor)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                VStack(spacing: 0) {
+                    Text("30-DAY TREND")
+                        .font(Theme.Typography.caption())
+                        .foregroundColor(Theme.Colors.textTertiary)
+                        .kerning(1.5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Spacer()
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.system(size: 22, weight: .light))
+                        .foregroundColor(Theme.Colors.accent.opacity(0.55))
+                    Spacer().frame(height: 8)
+                    Text("Your trend builds here")
+                        .font(Theme.Typography.caption())
+                        .fontWeight(.semibold)
+                        .foregroundColor(Theme.Colors.textSecondary)
+                    Spacer().frame(height: 3)
+                    Text("After your first scan")
+                        .font(Theme.Typography.caption())
+                        .foregroundColor(Theme.Colors.textTertiary)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .background(Theme.Colors.surface)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
@@ -47,39 +70,21 @@ struct SparklineView: View {
     }
 
     @ViewBuilder
-    private var sparkline: some View {
-        if scores.count < 2 {
-            VStack(spacing: 5) {
-                Spacer()
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.system(size: 18, weight: .light))
-                    .foregroundColor(Theme.Colors.accent.opacity(0.55))
-                Text("Your trend builds here")
-                    .font(Theme.Typography.caption())
-                    .fontWeight(.semibold)
-                    .foregroundColor(Theme.Colors.textSecondary)
-                Text("After your first scan")
-                    .font(Theme.Typography.caption())
-                    .foregroundColor(Theme.Colors.textTertiary)
-                Spacer()
-            }
-            .frame(maxWidth: .infinity)
-        } else {
-            GeometryReader { geo in
-                let points = normalizedPoints(in: geo.size)
-                ZStack {
-                    gradientFill(points: points, size: geo.size)
-                    linePath(points: points)
-                        .stroke(
-                            Theme.Colors.accent,
-                            style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
-                        )
-                    if let last = points.last {
-                        Circle()
-                            .fill(Theme.Colors.accent)
-                            .frame(width: 6, height: 6)
-                            .position(last)
-                    }
+    private var chartArea: some View {
+        GeometryReader { geo in
+            let points = normalizedPoints(in: geo.size)
+            ZStack {
+                gradientFill(points: points, size: geo.size)
+                linePath(points: points)
+                    .stroke(
+                        Theme.Colors.accent,
+                        style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
+                    )
+                if let last = points.last {
+                    Circle()
+                        .fill(Theme.Colors.accent)
+                        .frame(width: 6, height: 6)
+                        .position(last)
                 }
             }
         }
