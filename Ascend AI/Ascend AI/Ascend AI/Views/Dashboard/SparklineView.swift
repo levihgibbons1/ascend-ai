@@ -4,7 +4,7 @@ struct SparklineView: View {
     let scores: [Int]
 
     private var trendLabel: String {
-        guard scores.count >= 2 else { return "—" }
+        guard scores.count >= 2 else { return "" }
         let delta = scores[0] - scores[scores.count - 1]
         if delta > 0 { return "Trending up" }
         if delta < 0 { return "Trending down" }
@@ -29,10 +29,12 @@ struct SparklineView: View {
             sparkline
                 .frame(height: 38)
 
-            Text(trendLabel)
-                .font(Theme.Typography.caption())
-                .fontWeight(.semibold)
-                .foregroundColor(trendColor)
+            if !trendLabel.isEmpty {
+                Text(trendLabel)
+                    .font(Theme.Typography.caption())
+                    .fontWeight(.semibold)
+                    .foregroundColor(trendColor)
+            }
         }
         .padding(14)
         .background(Theme.Colors.surface)
@@ -46,13 +48,17 @@ struct SparklineView: View {
     @ViewBuilder
     private var sparkline: some View {
         if scores.count < 2 {
-            HStack {
+            VStack(spacing: 4) {
                 Spacer()
-                Text("—")
-                    .font(Theme.Typography.bodySmall())
+                Text("No data yet")
+                    .font(Theme.Typography.caption())
                     .foregroundColor(Theme.Colors.textTertiary)
+                Text("Complete analyses to see your trend")
+                    .font(Theme.Typography.caption())
+                    .foregroundColor(Theme.Colors.textTertiary.opacity(0.5))
                 Spacer()
             }
+            .frame(maxWidth: .infinity)
         } else {
             GeometryReader { geo in
                 let points = normalizedPoints(in: geo.size)
