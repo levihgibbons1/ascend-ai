@@ -40,6 +40,8 @@ struct SettingsView: View {
             }
         }
         .task { await viewModel.load() }
+        .animation(.easeInOut(duration: 0.25), value: viewModel.error)
+        .animation(.easeInOut(duration: 0.25), value: viewModel.successMessage)
         .alert("Delete Account", isPresented: $vm.showDeleteConfirmation) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
@@ -97,7 +99,7 @@ struct SettingsView: View {
                         .frame(width: 54, height: 54)
                         .overlay(
                             Text(viewModel.userEmail.prefix(1).uppercased())
-                                .font(.system(size: 21, weight: .bold))
+                                .font(Theme.Typography.displaySmall())
                                 .foregroundColor(Theme.Colors.accent)
                         )
                         .overlay(Circle().stroke(Theme.Colors.accent, lineWidth: 2))
@@ -119,7 +121,7 @@ struct SettingsView: View {
                             }
                         }
                         Text(viewModel.userEmail)
-                            .font(.system(size: 12))
+                            .font(Theme.Typography.label())
                             .foregroundColor(Theme.Colors.accentDim)
                     }
                     Spacer()
