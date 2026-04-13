@@ -49,14 +49,18 @@ struct SparklineView: View {
     @ViewBuilder
     private var sparkline: some View {
         if scores.count < 2 {
-            VStack(spacing: 4) {
+            VStack(spacing: 5) {
                 Spacer()
-                Text("No data yet")
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.system(size: 18, weight: .light))
+                    .foregroundColor(Theme.Colors.accent.opacity(0.55))
+                Text("Your trend builds here")
+                    .font(Theme.Typography.caption())
+                    .fontWeight(.semibold)
+                    .foregroundColor(Theme.Colors.textSecondary)
+                Text("After your first scan")
                     .font(Theme.Typography.caption())
                     .foregroundColor(Theme.Colors.textTertiary)
-                Text("Complete analyses to see your trend")
-                    .font(Theme.Typography.caption())
-                    .foregroundColor(Theme.Colors.textTertiary.opacity(0.5))
                 Spacer()
             }
             .frame(maxWidth: .infinity)
