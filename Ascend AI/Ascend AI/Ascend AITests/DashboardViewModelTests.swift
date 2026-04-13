@@ -120,7 +120,7 @@ final class DashboardViewModelTests: XCTestCase {
             id: UUID(),
             userId: UUID(),
             score: score,
-            feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+            feedback: AnalysisFeedback(score: score, strengths: [], improvements: [], summary: "", tasks: []),
             imageUrl: "",
             createdAt: createdAt
         )

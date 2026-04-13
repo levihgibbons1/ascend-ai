@@ -4,6 +4,7 @@ struct DashboardView: View {
     @Environment(DashboardViewModel.self) private var viewModel
     @Binding var selectedTab: Int
     @State private var displayedScore: Int = 0
+    @State private var showRescan = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -37,6 +38,12 @@ struct DashboardView: View {
             }
         }
         .task { await viewModel.load() }
+        .sheet(isPresented: $showRescan) {
+            RescanView {
+                showRescan = false
+                Task { await viewModel.load() }
+            }
+        }
         .onChange(of: viewModel.currentScore) { _, newScore in
             animateScore(to: newScore)
         }
@@ -88,7 +95,7 @@ struct DashboardView: View {
                 SparklineView(scores: viewModel.scoreHistory.map { $0.score })
                 NextAnalysisCardView(
                     daysSinceLastAnalysis: viewModel.daysSinceLastAnalysis,
-                    onTap: {}
+                    onTap: { showRescan = true }
                 )
             }
             .frame(height: 130)

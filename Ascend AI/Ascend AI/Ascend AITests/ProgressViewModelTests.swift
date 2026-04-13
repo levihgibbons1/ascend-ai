@@ -45,7 +45,7 @@ struct ProgressViewModelTests {
         let vm = ProgressViewModel()
         vm.scoreHistory = [
             Analysis(id: UUID(), userId: UUID(), score: 70,
-                     feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+                     feedback: AnalysisFeedback(score: 70, strengths: [], improvements: [], summary: "", tasks: []),
                      imageUrl: "", createdAt: Date())
         ]
         #expect(vm.earnedAchievements.contains(where: { $0.id == "first_scan" }))
@@ -56,7 +56,7 @@ struct ProgressViewModelTests {
         let vm = ProgressViewModel()
         vm.scoreHistory = [
             Analysis(id: UUID(), userId: UUID(), score: 72,
-                     feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+                     feedback: AnalysisFeedback(score: 70, strengths: [], improvements: [], summary: "", tasks: []),
                      imageUrl: "", createdAt: Date())
         ]
         #expect(vm.earnedAchievements.contains(where: { $0.id == "score_70" }))
@@ -67,7 +67,7 @@ struct ProgressViewModelTests {
         let vm = ProgressViewModel()
         vm.scoreHistory = [
             Analysis(id: UUID(), userId: UUID(), score: 65,
-                     feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+                     feedback: AnalysisFeedback(score: 70, strengths: [], improvements: [], summary: "", tasks: []),
                      imageUrl: "", createdAt: Date())
         ]
         #expect(!vm.earnedAchievements.contains(where: { $0.id == "score_70" }))
