@@ -4,6 +4,7 @@ struct ContentView: View {
     @AppStorage("onboardingComplete") private var onboardingComplete = false
     @State private var viewModel = DashboardViewModel()
     @State private var progressViewModel = ProgressViewModel()
+    @State private var settingsViewModel = SettingsViewModel()
 
     var body: some View {
         if onboardingComplete {
@@ -18,6 +19,7 @@ struct ContentView: View {
                         Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
                     }
                 SettingsView()
+                    .environment(settingsViewModel)
                     .tabItem {
                         Label("Settings", systemImage: "gearshape")
                     }
