@@ -41,11 +41,17 @@ struct AscendTask: Codable, Identifiable {
     }
 }
 
+struct RoutineTask: Codable {
+    let title: String
+    let category: String
+    let slot: String
+}
+
 struct Routine: Codable, Identifiable {
     let id: UUID
     let userId: UUID
     let generatedAt: Date
-    let planJson: [AscendTask]
+    let planJson: [RoutineTask]
 
     enum CodingKeys: String, CodingKey {
         case id
