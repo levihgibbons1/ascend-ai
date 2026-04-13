@@ -116,28 +116,28 @@ struct ProgressScreenView: View {
                     locked: []
                 )
                 .padding(.horizontal, 16)
-
-                if !viewModel.lockedAchievements.isEmpty {
-                    Text("LOCKED")
-                        .font(Theme.Typography.caption())
-                        .fontWeight(.semibold)
-                        .foregroundColor(Theme.Colors.textTertiary.opacity(0.4))
-                        .kerning(1.2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 8)
-                    AchievementsView(
-                        earned: [],
-                        locked: viewModel.lockedAchievements
-                    )
-                    .padding(.horizontal, 16)
-                }
             } else {
                 Text("Complete your first scan to start earning achievements.")
                     .font(Theme.Typography.bodySmall())
                     .foregroundColor(Theme.Colors.textTertiary)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
+            }
+
+            if !viewModel.lockedAchievements.isEmpty {
+                Text("LOCKED")
+                    .font(Theme.Typography.caption())
+                    .fontWeight(.semibold)
+                    .foregroundColor(Theme.Colors.textTertiary.opacity(0.4))
+                    .kerning(1.2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                AchievementsView(
+                    earned: [],
+                    locked: viewModel.lockedAchievements
+                )
+                .padding(.horizontal, 16)
             }
 
             sectionLabel("Activity History")
