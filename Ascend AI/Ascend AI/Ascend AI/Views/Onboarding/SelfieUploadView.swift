@@ -3,6 +3,7 @@ import AVFoundation
 
 struct SelfieUploadView: View {
     @Bindable var vm: OnboardingViewModel
+    var analysisVm: AnalysisViewModel
     let onNext: () -> Void
     let onBack: () -> Void
 
@@ -66,9 +67,12 @@ struct SelfieUploadView: View {
 
                 Spacer()
 
-                if vm.selectedImage != nil {
-                    OnboardingPrimaryButton("Continue →", action: onNext)
-                        .padding(.bottom, 12)
+                if let image = vm.selectedImage {
+                    OnboardingPrimaryButton("Continue →") {
+                        Task { await analysisVm.analyze(image: image) }
+                        onNext()
+                    }
+                    .padding(.bottom, 12)
                 }
 
                 OnboardingPrimaryButton(

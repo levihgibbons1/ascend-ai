@@ -3,6 +3,7 @@ import SwiftUI
 struct OnboardingCoordinator: View {
     @State private var step: Int = 1
     @State private var vm = OnboardingViewModel()
+    @State private var analysisVm = AnalysisViewModel()
     @State private var goingForward = true
     @AppStorage("onboardingComplete") private var onboardingComplete = false
 
@@ -38,10 +39,12 @@ struct OnboardingCoordinator: View {
         case 8:
             FeaturesView(onNext: next)
         case 9:
-            SelfieUploadView(vm: vm, onNext: next, onBack: back)
+            SelfieUploadView(vm: vm, analysisVm: analysisVm, onNext: next, onBack: back)
         case 10:
-            PlanPreviewView(onNext: next)
+            AnalysisRevealView(analysisVm: analysisVm, onNext: next, onBack: back)
         case 11:
+            PlanPreviewView(onNext: next)
+        case 12:
             PaywallView(onComplete: complete)
         default:
             WelcomeView(onNext: next)
@@ -51,7 +54,7 @@ struct OnboardingCoordinator: View {
     private func next() {
         goingForward = true
         withAnimation(.easeInOut(duration: 0.3)) {
-            step = min(step + 1, 11)
+            step = min(step + 1, 12)
         }
     }
 
