@@ -80,6 +80,13 @@ final class SupabaseService {
             .execute()
     }
 
+    func insertTasks(_ tasks: [AscendTask]) async throws {
+        try await client
+            .from("tasks")
+            .insert(tasks)
+            .execute()
+    }
+
     func fetchTasks(userId: UUID, date: Date) async throws -> [AscendTask] {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
