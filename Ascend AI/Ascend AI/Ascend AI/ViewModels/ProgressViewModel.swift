@@ -1,4 +1,5 @@
 import Foundation
+import Supabase
 
 struct Achievement: Identifiable {
     let id: String
