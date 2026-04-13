@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @Environment(DashboardViewModel.self) private var viewModel
+    @Binding var selectedTab: Int
     @State private var displayedScore: Int = 0
 
     var body: some View {
@@ -51,6 +52,14 @@ struct DashboardView: View {
             Text(Date(), format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
                 .font(Theme.Typography.caption())
                 .foregroundColor(Theme.Colors.textTertiary)
+            Button {
+                selectedTab = 2
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundColor(Theme.Colors.textTertiary)
+            }
+            .padding(.leading, 12)
         }
     }
 
@@ -142,10 +151,10 @@ struct DashboardView: View {
     let vm = DashboardViewModel()
     vm.scoreHistory = [
         Analysis(id: UUID(), userId: UUID(), score: 74,
-                 feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+                 feedback: AnalysisFeedback(score: 74, strengths: [], improvements: [], summary: "", tasks: []),
                  imageUrl: "", createdAt: Date()),
         Analysis(id: UUID(), userId: UUID(), score: 71,
-                 feedback: AnalysisFeedback(strengths: [], improvements: [], summary: ""),
+                 feedback: AnalysisFeedback(score: 71, strengths: [], improvements: [], summary: "", tasks: []),
                  imageUrl: "", createdAt: Calendar.current.date(byAdding: .day, value: -7, to: Date())!)
     ]
     vm.streak = 12
@@ -155,6 +164,6 @@ struct DashboardView: View {
         AscendTask(id: UUID(), userId: UUID(), category: "Jawline", title: "Gua sha jaw protocol", completed: false, date: Date())
     ]
     vm.weekTaskHistory = []
-    return DashboardView()
+    return DashboardView(selectedTab: .constant(0))
         .environment(vm)
 }
