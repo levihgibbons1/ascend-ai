@@ -126,7 +126,7 @@ struct SettingsView: View {
                 }
                 .padding(.bottom, 18)
                 Divider().background(Theme.Colors.divider)
-                settingsRow(label: "Sign Out", tint: Theme.Colors.textSecondary) {
+                settingsRow(label: "Sign Out", tint: Theme.Colors.textSecondary, showChevron: false) {
                     Task { await viewModel.signOut() }
                 }
             }
@@ -163,7 +163,7 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 16)
                 Divider().background(Theme.Colors.divider)
-                settingsRow(label: "Restore Purchases", tint: Theme.Colors.textSecondary) {
+                settingsRow(label: "Restore Purchases", tint: Theme.Colors.textSecondary, showChevron: false) {
                     Task { await viewModel.restorePurchases() }
                 }
             }
@@ -222,7 +222,7 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 16)
                 Divider().background(Theme.Colors.divider)
-                settingsRow(label: "Rate Ascend AI", tint: Theme.Colors.textSecondary) {
+                settingsRow(label: "Rate Ascend AI", tint: Theme.Colors.textSecondary, showChevron: false) {
                     if let scene = UIApplication.shared.connectedScenes
                         .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
                         SKStoreReviewController.requestReview(in: scene)
@@ -290,7 +290,7 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             sectionLabel("Danger Zone")
             VStack(spacing: 0) {
-                settingsRow(label: "Delete Account", tint: Theme.Colors.error) {
+                settingsRow(label: "Delete Account", tint: Theme.Colors.error, showChevron: false) {
                     viewModel.showDeleteConfirmation = true
                 }
             }
@@ -326,16 +326,18 @@ struct SettingsView: View {
         .padding(.bottom, 8)
     }
 
-    private func settingsRow(label: String, tint: Color, action: @escaping () -> Void) -> some View {
+    private func settingsRow(label: String, tint: Color, showChevron: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
                 Text(label)
                     .font(Theme.Typography.bodyMedium())
                     .foregroundColor(tint)
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(Theme.Colors.textTertiary)
+                if showChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(Theme.Colors.textTertiary)
+                }
             }
             .padding(.vertical, 16)
         }

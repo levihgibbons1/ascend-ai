@@ -34,6 +34,7 @@ final class SettingsViewModel {
             UserDefaults.standard.set(false, forKey: "onboardingComplete")
         } catch {
             self.error = error.localizedDescription
+            Task { try? await Task.sleep(for: .seconds(3)); self.error = nil }
         }
     }
 
@@ -44,8 +45,10 @@ final class SettingsViewModel {
             try await PurchaseService.shared.restorePurchases()
             isPro = PurchaseService.shared.isPro
             successMessage = "Purchases restored successfully."
+            Task { try? await Task.sleep(for: .seconds(3)); self.successMessage = nil }
         } catch {
             self.error = error.localizedDescription
+            Task { try? await Task.sleep(for: .seconds(3)); self.error = nil }
         }
     }
 
@@ -64,6 +67,7 @@ final class SettingsViewModel {
             UserDefaults.standard.set(false, forKey: "onboardingComplete")
         } catch {
             self.error = error.localizedDescription
+            Task { try? await Task.sleep(for: .seconds(3)); self.error = nil }
         }
     }
 }
