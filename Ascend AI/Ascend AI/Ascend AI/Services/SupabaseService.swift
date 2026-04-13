@@ -63,6 +63,16 @@ final class SupabaseService {
             .value
     }
 
+    func fetchAllTimeTasks(userId: UUID) async throws -> [AscendTask] {
+        try await client
+            .from("tasks")
+            .select()
+            .eq("user_id", value: userId.uuidString)
+            .order("date", ascending: true)
+            .execute()
+            .value
+    }
+
     func insertAnalysis(_ analysis: Analysis) async throws {
         try await client
             .from("analyses")
