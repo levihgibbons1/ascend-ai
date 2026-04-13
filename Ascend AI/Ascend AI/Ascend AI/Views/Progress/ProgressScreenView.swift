@@ -205,6 +205,6 @@ private extension Binding where Value == Date? {
 
 #Preview {
     let vm = ProgressViewModel()
-    return ProgressScreenView()
+    ProgressScreenView()
         .environment(vm)
 }
