@@ -80,7 +80,7 @@ final class DashboardViewModel {
             }
             tasks = fetchedTasks
             streak = fetchedUser.streak
-            Task { await NotificationService.shared.scheduleStreakMilestone(streak: streak) }
+            await NotificationService.shared.scheduleStreakMilestone(streak: streak)
             weekTaskHistory = fetchedWeekTasks
         } catch {
             self.error = "Couldn't load your data. Pull to refresh."
