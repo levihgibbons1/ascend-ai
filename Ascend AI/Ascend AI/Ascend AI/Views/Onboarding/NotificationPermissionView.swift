@@ -40,7 +40,7 @@ struct NotificationPermissionView: View {
                 Spacer()
 
                 VStack(spacing: 12) {
-                    Button {
+                    OnboardingPrimaryButton("Enable Notifications", isLoading: isRequesting) {
                         guard !isRequesting else { return }
                         isRequesting = true
                         Task {
@@ -49,26 +49,15 @@ struct NotificationPermissionView: View {
                                 NotificationService.shared.scheduleDailyReminder()
                                 NotificationService.shared.scheduleEveningNudge()
                             }
+                            isRequesting = false
                             onNext()
                         }
-                    } label: {
-                        Group {
-                            if isRequesting {
-                                ProgressView()
-                                    .tint(Theme.Colors.background)
-                            } else {
-                                Text("Enable Notifications")
-                                    .font(Theme.Typography.headingMedium())
-                                    .foregroundColor(Theme.Colors.background)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Theme.Colors.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.button))
                     }
 
-                    Button(action: onNext) {
+                    Button {
+                        guard !isRequesting else { return }
+                        onNext()
+                    } label: {
                         Text("Maybe Later")
                             .font(Theme.Typography.bodyMedium())
                             .foregroundColor(Theme.Colors.textTertiary)
@@ -79,9 +68,9 @@ struct NotificationPermissionView: View {
                 .padding(.bottom, 48)
             }
             .opacity(appeared ? 1 : 0)
-            .onAppear {
-                withAnimation(.easeIn(duration: 0.4)) { appeared = true }
-            }
+        }
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.4)) { appeared = true }
         }
     }
 }
