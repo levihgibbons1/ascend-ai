@@ -15,6 +15,13 @@ struct SettingsView: View {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
 
+    private let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.timeStyle = .short
+        f.dateStyle = .none
+        return f
+    }()
+
     var body: some View {
         @Bindable var vm = viewModel
         ZStack(alignment: .top) {
@@ -181,9 +188,67 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             sectionLabel("Notifications")
             VStack(spacing: 0) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Morning Reminder")
+                            .font(Theme.Typography.bodyMedium())
+                            .foregroundColor(Theme.Colors.textSecondary)
+                        if viewModel.morningEnabled {
+                            Text(timeFormatter.string(from: viewModel.morningTime))
+                                .font(Theme.Typography.caption())
+                                .foregroundColor(Theme.Colors.textTertiary)
+                        }
+                    }
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { viewModel.morningEnabled },
+                        set: { viewModel.setMorningEnabled($0) }
+                    ))
+                    .tint(Theme.Colors.accent)
+                    .labelsHidden()
+                }
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if viewModel.morningEnabled {
+                        viewModel.showMorningPicker = true
+                    }
+                }
+
+                Divider().background(Theme.Colors.divider)
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Evening Nudge")
+                            .font(Theme.Typography.bodyMedium())
+                            .foregroundColor(Theme.Colors.textSecondary)
+                        if viewModel.eveningEnabled {
+                            Text(timeFormatter.string(from: viewModel.eveningTime))
+                                .font(Theme.Typography.caption())
+                                .foregroundColor(Theme.Colors.textTertiary)
+                        }
+                    }
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { viewModel.eveningEnabled },
+                        set: { viewModel.setEveningEnabled($0) }
+                    ))
+                    .tint(Theme.Colors.accent)
+                    .labelsHidden()
+                }
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if viewModel.eveningEnabled {
+                        viewModel.showEveningPicker = true
+                    }
+                }
+
+                Divider().background(Theme.Colors.divider)
+
                 settingsChevronRow(
-                    label: "Notifications",
-                    subtitle: "Reminders, alerts & updates"
+                    label: "Notification Settings",
+                    subtitle: "Manage in iOS Settings"
                 ) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
@@ -193,6 +258,38 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .background(Theme.Colors.surface)
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
+            .sheet(isPresented: Binding(
+                get: { viewModel.showMorningPicker },
+                set: { viewModel.showMorningPicker = $0 }
+            )) {
+                timePicker(
+                    title: "Morning Reminder",
+                    selection: Binding(
+                        get: { viewModel.morningTime },
+                        set: { viewModel.setMorningTime($0) }
+                    ),
+                    isPresented: Binding(
+                        get: { viewModel.showMorningPicker },
+                        set: { viewModel.showMorningPicker = $0 }
+                    )
+                )
+            }
+            .sheet(isPresented: Binding(
+                get: { viewModel.showEveningPicker },
+                set: { viewModel.showEveningPicker = $0 }
+            )) {
+                timePicker(
+                    title: "Evening Nudge",
+                    selection: Binding(
+                        get: { viewModel.eveningTime },
+                        set: { viewModel.setEveningTime($0) }
+                    ),
+                    isPresented: Binding(
+                        get: { viewModel.showEveningPicker },
+                        set: { viewModel.showEveningPicker = $0 }
+                    )
+                )
+            }
         }
     }
 
@@ -365,6 +462,28 @@ struct SettingsView: View {
             .padding(.vertical, 16)
         }
         .buttonStyle(.plain)
+    }
+
+    private func timePicker(title: String, selection: Binding<Date>, isPresented: Binding<Bool>) -> some View {
+        NavigationStack {
+            ZStack {
+                Theme.Colors.background.ignoresSafeArea()
+                DatePicker("", selection: selection, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .colorScheme(.dark)
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { isPresented.wrappedValue = false }
+                        .foregroundColor(Theme.Colors.accent)
+                }
+            }
+        }
+        .presentationDetents([.height(280)])
+        .presentationDragIndicator(.visible)
     }
 
     private func statusBanner(message: String, isError: Bool) -> some View {
