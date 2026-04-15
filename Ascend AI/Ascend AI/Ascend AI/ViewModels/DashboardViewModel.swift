@@ -80,6 +80,7 @@ final class DashboardViewModel {
             }
             tasks = fetchedTasks
             streak = fetchedUser.streak
+            Task { await NotificationService.shared.scheduleStreakMilestone(streak: streak) }
             weekTaskHistory = fetchedWeekTasks
         } catch {
             self.error = "Couldn't load your data. Pull to refresh."
@@ -93,6 +94,9 @@ final class DashboardViewModel {
         tasks[index].completed = newValue
         do {
             try await SupabaseService.shared.updateTaskCompletion(taskId: task.id, completed: newValue)
+            if newValue && tasks.allSatisfy({ $0.completed }) {
+                await NotificationService.shared.scheduleAllTasksDoneIfNeeded()
+            }
         } catch {
             tasks[index].completed = !newValue
             self.error = "Couldn't update task. Try again."

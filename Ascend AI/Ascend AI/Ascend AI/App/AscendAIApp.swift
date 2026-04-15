@@ -19,6 +19,7 @@ struct AscendAIApp: App {
                     await purchaseService.refreshStatus()
                     if onboardingComplete {
                         await NotificationService.shared.rescheduleIfNeeded()
+                        NotificationService.shared.scheduleComebackNudge()
                     }
                 }
         }
