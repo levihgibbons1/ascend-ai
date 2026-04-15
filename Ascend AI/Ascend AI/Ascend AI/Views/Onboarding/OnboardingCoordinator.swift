@@ -39,13 +39,15 @@ struct OnboardingCoordinator: View {
         case 8:
             FeaturesView(onNext: next)
         case 9:
-            SelfieUploadView(vm: vm, analysisVm: analysisVm, onNext: next, onBack: back)
-        case 10:
-            AnalysisRevealView(analysisVm: analysisVm, onNext: next, onBack: back)
-        case 11:
             PlanPreviewView(onNext: next)
+        case 10:
+            PaywallView(onComplete: next)
+        case 11:
+            SelfieUploadView(vm: vm, analysisVm: analysisVm, onNext: next, onBack: back)
         case 12:
-            PaywallView(onComplete: complete)
+            AnalysisRevealView(analysisVm: analysisVm, onNext: next, onBack: back)
+        case 13:
+            NotificationPermissionView(onNext: complete)
         default:
             WelcomeView(onNext: next)
         }
@@ -54,7 +56,7 @@ struct OnboardingCoordinator: View {
     private func next() {
         goingForward = true
         withAnimation(.easeInOut(duration: 0.3)) {
-            step = min(step + 1, 12)
+            step = min(step + 1, 13)
         }
     }
 
