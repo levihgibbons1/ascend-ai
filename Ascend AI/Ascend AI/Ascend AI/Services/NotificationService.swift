@@ -131,7 +131,9 @@ final class NotificationService {
 
     // MARK: - Engagement
 
-    func scheduleStreakMilestone(streak: Int) {
+    func scheduleStreakMilestone(streak: Int) async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
         let milestones = [7, 14, 30]
         guard milestones.contains(streak) else { return }
         let key = "ascend.milestone.\(streak)"
@@ -150,7 +152,7 @@ final class NotificationService {
         }
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-        center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
+        try? await center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
         UserDefaults.standard.set(true, forKey: key)
     }
 
@@ -171,7 +173,7 @@ final class NotificationService {
         UserDefaults.standard.set(Date(), forKey: key)
     }
 
-    func scheduleCombackNudge() {
+    func scheduleComebackNudge() {
         center.removePendingNotificationRequests(withIdentifiers: ["ascend.comeback"])
         let content = UNMutableNotificationContent()
         content.title = "Don't slip."
@@ -217,5 +219,8 @@ final class NotificationService {
         UserDefaults.standard.removeObject(forKey: "ascend.eveningHour")
         UserDefaults.standard.removeObject(forKey: "ascend.eveningMinute")
         UserDefaults.standard.removeObject(forKey: "ascend.allDoneDate")
+        for milestone in [7, 14, 30] {
+            UserDefaults.standard.removeObject(forKey: "ascend.milestone.\(milestone)")
+        }
     }
 }
