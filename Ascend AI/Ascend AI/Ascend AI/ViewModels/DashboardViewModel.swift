@@ -20,6 +20,11 @@ final class DashboardViewModel {
         return scoreHistory[0].score - scoreHistory[1].score
     }
 
+    var avgScore: Int {
+        guard !scoreHistory.isEmpty else { return 0 }
+        return scoreHistory.map { $0.score }.reduce(0, +) / scoreHistory.count
+    }
+
     var daysSinceLastAnalysis: Int? {
         guard let latest = scoreHistory.first else { return nil }
         var calendar = Calendar(identifier: .gregorian)
@@ -70,6 +75,9 @@ final class DashboardViewModel {
             async let weekTasks = SupabaseService.shared.fetchTasksInRange(userId: userId, from: sixDaysAgo, to: Date())
             let (fetchedAnalyses, fetchedTasks, fetchedUser, fetchedWeekTasks) = try await (analyses, todayTasks, user, weekTasks)
             scoreHistory = fetchedAnalyses
+            if let latest = scoreHistory.first {
+                NotificationService.shared.scheduleRescanReminder(from: latest.createdAt)
+            }
             tasks = fetchedTasks
             streak = fetchedUser.streak
             weekTaskHistory = fetchedWeekTasks
