@@ -1,5 +1,6 @@
 import Foundation
 import RevenueCat
+import Supabase
 
 @Observable
 final class SettingsViewModel {
@@ -11,6 +12,32 @@ final class SettingsViewModel {
     var successMessage: String? = nil
     var showDeleteConfirmation: Bool = false
     var showChangelog: Bool = false
+    var morningEnabled: Bool = NotificationService.shared.morningEnabled
+    var eveningEnabled: Bool = NotificationService.shared.eveningEnabled
+    var morningTime: Date = NotificationService.shared.morningDate
+    var eveningTime: Date = NotificationService.shared.eveningDate
+    var showMorningPicker: Bool = false
+    var showEveningPicker: Bool = false
+
+    func setMorningEnabled(_ value: Bool) {
+        morningEnabled = value
+        NotificationService.shared.morningEnabled = value
+    }
+
+    func setEveningEnabled(_ value: Bool) {
+        eveningEnabled = value
+        NotificationService.shared.eveningEnabled = value
+    }
+
+    func setMorningTime(_ date: Date) {
+        morningTime = date
+        NotificationService.shared.morningDate = date
+    }
+
+    func setEveningTime(_ date: Date) {
+        eveningTime = date
+        NotificationService.shared.eveningDate = date
+    }
 
     func load() async {
         isPro = PurchaseService.shared.isPro
@@ -29,6 +56,7 @@ final class SettingsViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
+            NotificationService.shared.cancelAll()
             try await AuthService.shared.signOut()
             try? await PurchaseService.shared.logOut()
             UserDefaults.standard.set(false, forKey: "onboardingComplete")
@@ -62,6 +90,7 @@ final class SettingsViewModel {
             try await client.from("analyses").delete().eq("user_id", value: userId.uuidString).execute()
             try await client.from("routines").delete().eq("user_id", value: userId.uuidString).execute()
             try await client.from("users").delete().eq("id", value: userId.uuidString).execute()
+            NotificationService.shared.cancelAll()
             try await AuthService.shared.signOut()
             try? await PurchaseService.shared.logOut()
             UserDefaults.standard.set(false, forKey: "onboardingComplete")
