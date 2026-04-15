@@ -219,8 +219,5 @@ final class NotificationService {
         UserDefaults.standard.removeObject(forKey: "ascend.eveningHour")
         UserDefaults.standard.removeObject(forKey: "ascend.eveningMinute")
         UserDefaults.standard.removeObject(forKey: "ascend.allDoneDate")
-        for milestone in [7, 14, 30] {
-            UserDefaults.standard.removeObject(forKey: "ascend.milestone.\(milestone)")
-        }
     }
 }
