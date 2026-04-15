@@ -15,7 +15,7 @@ struct SettingsView: View {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
 
-    private let timeFormatter: DateFormatter = {
+    private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.timeStyle = .short
         f.dateStyle = .none
@@ -189,16 +189,23 @@ struct SettingsView: View {
             sectionLabel("Notifications")
             VStack(spacing: 0) {
                 HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Morning Reminder")
-                            .font(Theme.Typography.bodyMedium())
-                            .foregroundColor(Theme.Colors.textSecondary)
+                    Button {
                         if viewModel.morningEnabled {
-                            Text(timeFormatter.string(from: viewModel.morningTime))
-                                .font(Theme.Typography.caption())
-                                .foregroundColor(Theme.Colors.textTertiary)
+                            viewModel.showMorningPicker = true
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Morning Reminder")
+                                .font(Theme.Typography.bodyMedium())
+                                .foregroundColor(Theme.Colors.textSecondary)
+                            if viewModel.morningEnabled {
+                                Text(Self.timeFormatter.string(from: viewModel.morningTime))
+                                    .font(Theme.Typography.caption())
+                                    .foregroundColor(Theme.Colors.textTertiary)
+                            }
                         }
                     }
+                    .buttonStyle(.plain)
                     Spacer()
                     Toggle("", isOn: Binding(
                         get: { viewModel.morningEnabled },
@@ -208,26 +215,43 @@ struct SettingsView: View {
                     .labelsHidden()
                 }
                 .padding(.vertical, 14)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if viewModel.morningEnabled {
-                        viewModel.showMorningPicker = true
-                    }
+                .sheet(isPresented: Binding(
+                    get: { viewModel.showMorningPicker },
+                    set: { viewModel.showMorningPicker = $0 }
+                )) {
+                    timePicker(
+                        title: "Morning Reminder",
+                        selection: Binding(
+                            get: { viewModel.morningTime },
+                            set: { viewModel.setMorningTime($0) }
+                        ),
+                        isPresented: Binding(
+                            get: { viewModel.showMorningPicker },
+                            set: { viewModel.showMorningPicker = $0 }
+                        )
+                    )
                 }
 
                 Divider().background(Theme.Colors.divider)
 
                 HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Evening Nudge")
-                            .font(Theme.Typography.bodyMedium())
-                            .foregroundColor(Theme.Colors.textSecondary)
+                    Button {
                         if viewModel.eveningEnabled {
-                            Text(timeFormatter.string(from: viewModel.eveningTime))
-                                .font(Theme.Typography.caption())
-                                .foregroundColor(Theme.Colors.textTertiary)
+                            viewModel.showEveningPicker = true
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Evening Nudge")
+                                .font(Theme.Typography.bodyMedium())
+                                .foregroundColor(Theme.Colors.textSecondary)
+                            if viewModel.eveningEnabled {
+                                Text(Self.timeFormatter.string(from: viewModel.eveningTime))
+                                    .font(Theme.Typography.caption())
+                                    .foregroundColor(Theme.Colors.textTertiary)
+                            }
                         }
                     }
+                    .buttonStyle(.plain)
                     Spacer()
                     Toggle("", isOn: Binding(
                         get: { viewModel.eveningEnabled },
@@ -237,11 +261,21 @@ struct SettingsView: View {
                     .labelsHidden()
                 }
                 .padding(.vertical, 14)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    if viewModel.eveningEnabled {
-                        viewModel.showEveningPicker = true
-                    }
+                .sheet(isPresented: Binding(
+                    get: { viewModel.showEveningPicker },
+                    set: { viewModel.showEveningPicker = $0 }
+                )) {
+                    timePicker(
+                        title: "Evening Nudge",
+                        selection: Binding(
+                            get: { viewModel.eveningTime },
+                            set: { viewModel.setEveningTime($0) }
+                        ),
+                        isPresented: Binding(
+                            get: { viewModel.showEveningPicker },
+                            set: { viewModel.showEveningPicker = $0 }
+                        )
+                    )
                 }
 
                 Divider().background(Theme.Colors.divider)
@@ -258,38 +292,6 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .background(Theme.Colors.surface)
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card))
-            .sheet(isPresented: Binding(
-                get: { viewModel.showMorningPicker },
-                set: { viewModel.showMorningPicker = $0 }
-            )) {
-                timePicker(
-                    title: "Morning Reminder",
-                    selection: Binding(
-                        get: { viewModel.morningTime },
-                        set: { viewModel.setMorningTime($0) }
-                    ),
-                    isPresented: Binding(
-                        get: { viewModel.showMorningPicker },
-                        set: { viewModel.showMorningPicker = $0 }
-                    )
-                )
-            }
-            .sheet(isPresented: Binding(
-                get: { viewModel.showEveningPicker },
-                set: { viewModel.showEveningPicker = $0 }
-            )) {
-                timePicker(
-                    title: "Evening Nudge",
-                    selection: Binding(
-                        get: { viewModel.eveningTime },
-                        set: { viewModel.setEveningTime($0) }
-                    ),
-                    isPresented: Binding(
-                        get: { viewModel.showEveningPicker },
-                        set: { viewModel.showEveningPicker = $0 }
-                    )
-                )
-            }
         }
     }
 
