@@ -129,6 +129,72 @@ final class NotificationService {
         center.add(UNNotificationRequest(identifier: "ascend.rescan", content: content, trigger: trigger))
     }
 
+    // MARK: - Engagement
+
+    func scheduleStreakMilestone(streak: Int) {
+        let milestones = [7, 14, 30]
+        guard milestones.contains(streak) else { return }
+        let key = "ascend.milestone.\(streak)"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let content = UNMutableNotificationContent()
+        switch streak {
+        case 7:
+            content.title = "🔥 7-day streak."
+            content.body = "A full week of consistency. Keep going."
+        case 14:
+            content.title = "🔥 2 weeks straight."
+            content.body = "Two weeks in. You're building something real."
+        default:
+            content.title = "🔥 30 days. Rare."
+            content.body = "A month of daily work. Most people quit by now."
+        }
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
+    func scheduleAllTasksDoneIfNeeded() async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let key = "ascend.allDoneDate"
+        if let lastFired = UserDefaults.standard.object(forKey: key) as? Date,
+           calendar.isDate(lastFired, inSameDayAs: Date()) { return }
+        let content = UNMutableNotificationContent()
+        content.title = "✅ All done for today."
+        content.body = "Streak locked in. See you tomorrow."
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        try? await center.add(UNNotificationRequest(identifier: "ascend.alldone", content: content, trigger: trigger))
+        UserDefaults.standard.set(Date(), forKey: key)
+    }
+
+    func scheduleCombackNudge() {
+        center.removePendingNotificationRequests(withIdentifiers: ["ascend.comeback"])
+        let content = UNMutableNotificationContent()
+        content.title = "Don't slip."
+        content.body = "You haven't opened Ascend in 3 days. Your routine is waiting."
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3 * 24 * 60 * 60, repeats: false)
+        center.add(UNNotificationRequest(identifier: "ascend.comeback", content: content, trigger: trigger))
+    }
+
+    func scheduleWeeklySummary() {
+        center.removePendingNotificationRequests(withIdentifiers: ["ascend.weekly"])
+        let content = UNMutableNotificationContent()
+        content.title = "📊 Weekly recap."
+        content.body = "Check in on your progress and see how your streak is holding up."
+        content.sound = .default
+        var components = DateComponents()
+        components.weekday = 1
+        components.hour = 10
+        components.minute = 0
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+        center.add(UNNotificationRequest(identifier: "ascend.weekly", content: content, trigger: trigger))
+    }
+
     func rescheduleIfNeeded() async {
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return }
@@ -136,6 +202,7 @@ final class NotificationService {
         let ids = Set(pending.map { $0.identifier })
         if morningEnabled && !ids.contains("ascend.morning") { scheduleDailyReminder() }
         if eveningEnabled && !ids.contains("ascend.evening") { scheduleEveningNudge() }
+        if !ids.contains("ascend.weekly") { scheduleWeeklySummary() }
     }
 
     // MARK: - Cancellation
@@ -149,5 +216,6 @@ final class NotificationService {
         UserDefaults.standard.removeObject(forKey: "ascend.morningMinute")
         UserDefaults.standard.removeObject(forKey: "ascend.eveningHour")
         UserDefaults.standard.removeObject(forKey: "ascend.eveningMinute")
+        UserDefaults.standard.removeObject(forKey: "ascend.allDoneDate")
     }
 }
