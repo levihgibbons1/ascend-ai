@@ -23,7 +23,9 @@ final class NotificationService {
         get { UserDefaults.standard.object(forKey: "ascend.morningEnabled") as? Bool ?? true }
         set {
             UserDefaults.standard.set(newValue, forKey: "ascend.morningEnabled")
-            if newValue { scheduleDailyReminder() } else {
+            if newValue {
+                scheduleDailyReminder()
+            } else {
                 center.removePendingNotificationRequests(withIdentifiers: ["ascend.morning"])
             }
         }
@@ -33,7 +35,9 @@ final class NotificationService {
         get { UserDefaults.standard.object(forKey: "ascend.eveningEnabled") as? Bool ?? true }
         set {
             UserDefaults.standard.set(newValue, forKey: "ascend.eveningEnabled")
-            if newValue { scheduleEveningNudge() } else {
+            if newValue {
+                scheduleEveningNudge()
+            } else {
                 center.removePendingNotificationRequests(withIdentifiers: ["ascend.evening"])
             }
         }
@@ -59,7 +63,6 @@ final class NotificationService {
         set { UserDefaults.standard.set(newValue, forKey: "ascend.eveningMinute") }
     }
 
-    // Date bindings for time pickers — extract/store hour+minute only
     var morningDate: Date {
         get {
             Calendar.current.date(bySettingHour: morningHour, minute: morningMinute, second: 0, of: Date()) ?? Date()
@@ -122,8 +125,7 @@ final class NotificationService {
         content.title = "Your re-analysis is ready."
         content.body = "7 days have passed. Let's see your progress."
         content.sound = .default
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireDate.timeIntervalSinceNow, repeats: false)
         center.add(UNNotificationRequest(identifier: "ascend.rescan", content: content, trigger: trigger))
     }
 
