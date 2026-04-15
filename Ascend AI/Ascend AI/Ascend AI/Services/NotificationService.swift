@@ -130,6 +130,8 @@ final class NotificationService {
     }
 
     func rescheduleIfNeeded() async {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return }
         let pending = await center.pendingNotificationRequests()
         let ids = Set(pending.map { $0.identifier })
         if morningEnabled && !ids.contains("ascend.morning") { scheduleDailyReminder() }
@@ -141,5 +143,11 @@ final class NotificationService {
     func cancelAll() {
         center.removeAllPendingNotificationRequests()
         center.removeAllDeliveredNotifications()
+        UserDefaults.standard.removeObject(forKey: "ascend.morningEnabled")
+        UserDefaults.standard.removeObject(forKey: "ascend.eveningEnabled")
+        UserDefaults.standard.removeObject(forKey: "ascend.morningHour")
+        UserDefaults.standard.removeObject(forKey: "ascend.morningMinute")
+        UserDefaults.standard.removeObject(forKey: "ascend.eveningHour")
+        UserDefaults.standard.removeObject(forKey: "ascend.eveningMinute")
     }
 }
