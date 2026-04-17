@@ -5,6 +5,10 @@ struct PaywallView: View {
     let onComplete: () -> Void
 
     @Environment(PurchaseService.self) private var purchaseService
+    @Environment(\.openURL) private var openURL
+
+    private let privacyURL = URL(string: "https://ascendyourself.com/privacy")!
+    private let termsURL = URL(string: "https://ascendyourself.com/terms")!
 
     @State private var selectedPlan: PaywallPlan = .yearly
     @State private var offering: Offering? = nil
@@ -233,9 +237,9 @@ struct PaywallView: View {
                     HStack(spacing: 0) {
                         Button("Restore Purchases") { Task { await handleRestore() } }
                         Text(" \u{00B7} ")
-                        Button("Privacy Policy") {}
+                        Button("Privacy Policy") { openURL(privacyURL) }
                         Text(" \u{00B7} ")
-                        Button("Terms") {}
+                        Button("Terms") { openURL(termsURL) }
                     }
                     .font(.system(size: 11))
                     .foregroundColor(Theme.Colors.textTertiary)

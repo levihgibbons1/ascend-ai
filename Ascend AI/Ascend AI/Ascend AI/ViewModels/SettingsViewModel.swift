@@ -90,8 +90,9 @@ final class SettingsViewModel {
             try await client.from("analyses").delete().eq("user_id", value: userId.uuidString).execute()
             try await client.from("routines").delete().eq("user_id", value: userId.uuidString).execute()
             try await client.from("users").delete().eq("id", value: userId.uuidString).execute()
+            try await client.functions.invoke("delete-account")
             NotificationService.shared.cancelAll()
-            try await AuthService.shared.signOut()
+            try? await AuthService.shared.signOut()
             try? await PurchaseService.shared.logOut()
             UserDefaults.standard.set(false, forKey: "onboardingComplete")
         } catch {

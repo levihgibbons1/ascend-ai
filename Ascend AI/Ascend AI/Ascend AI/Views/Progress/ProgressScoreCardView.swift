@@ -58,7 +58,7 @@ struct ProgressScoreCardView: View {
                 .frame(height: 40)
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             LinearGradient(
                 colors: [Color(hex: "1d1900"), Color(hex: "120f00")],
@@ -104,7 +104,7 @@ private struct StatPillView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.Colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(

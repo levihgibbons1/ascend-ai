@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ProgressScreenView: View {
     @Environment(ProgressViewModel.self) private var viewModel
-    @State private var weekOffset: Int = 0
     @State private var selectedDay: Date? = nil
 
     var body: some View {
@@ -57,9 +56,9 @@ struct ProgressScreenView: View {
             sectionLabel("This Week")
             WeeklyStripView(
                 weekDays: viewModel.weekDays,
-                weekOffset: weekOffset,
-                onPrevious: { weekOffset -= 1 },
-                onNext: { if weekOffset < 0 { weekOffset += 1 } },
+                weekOffset: viewModel.weekOffset,
+                onPrevious: { viewModel.weekOffset -= 1 },
+                onNext: { if viewModel.weekOffset < 0 { viewModel.weekOffset += 1 } },
                 onDayTap: { selectedDay = $0 }
             )
             .padding(.horizontal, 16)

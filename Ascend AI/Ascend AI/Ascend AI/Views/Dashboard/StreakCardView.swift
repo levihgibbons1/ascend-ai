@@ -17,9 +17,9 @@ struct StreakCardView: View {
                         .fontWeight(.semibold)
                         .foregroundColor(Theme.Colors.textSecondary)
                 }
-                Text("CONSISTENT")
+                Text(streak == 0 ? "START TODAY" : "CONSISTENT")
                     .font(Theme.Typography.caption())
-                    .foregroundColor(Theme.Colors.textTertiary)
+                    .foregroundColor(streak == 0 ? Theme.Colors.accent.opacity(0.7) : Theme.Colors.textTertiary)
                     .kerning(1.2)
             }
 

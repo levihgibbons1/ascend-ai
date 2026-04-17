@@ -6,8 +6,16 @@ struct HeatmapView: View {
     private static let cellSize: CGFloat = 10
     private static let cellSpacing: CGFloat = 3
 
+    private var placeholderWeeks: [[ProgressViewModel.HeatmapDay]] {
+        (0..<26).map { w in
+            (0..<7).map { d in
+                ProgressViewModel.HeatmapDay(id: "\(w)-\(d)", date: Date.distantPast, level: 0)
+            }
+        }
+    }
+
     private var weeks: [[ProgressViewModel.HeatmapDay]] {
-        guard !days.isEmpty else { return [] }
+        guard !days.isEmpty else { return placeholderWeeks }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let firstWeekday = (calendar.component(.weekday, from: days[0].date) + 5) % 7
@@ -33,7 +41,7 @@ struct HeatmapView: View {
     }
 
     private var monthLabels: [(String, Int)] {
-        guard !weeks.isEmpty else { return [] }
+        guard !days.isEmpty, !weeks.isEmpty else { return [] }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         var result: [(String, Int)] = []

@@ -37,10 +37,17 @@ struct TasksCardView: View {
             .padding(.bottom, 12)
 
             if tasks.isEmpty {
-                Text("Your routine is being prepared")
-                    .font(Theme.Typography.bodySmall())
-                    .foregroundColor(Theme.Colors.textSecondary)
-                    .padding(.vertical, 8)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Your personalized plan is on its way.")
+                        .font(Theme.Typography.bodySmall())
+                        .fontWeight(.medium)
+                        .foregroundColor(Theme.Colors.textSecondary)
+                    Text("Complete your first face scan to unlock your daily routine.")
+                        .font(Theme.Typography.caption())
+                        .foregroundColor(Theme.Colors.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 8)
             } else {
                 ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
                     TaskRowView(task: task, onToggle: { await onToggle(task) })

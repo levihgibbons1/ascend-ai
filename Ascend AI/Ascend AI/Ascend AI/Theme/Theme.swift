@@ -22,6 +22,10 @@ enum Theme {
         static let analysisCardBackground2 = Color(hex: "#110e00")
         static let analysisCardLabel = Color(hex: "#6a5520")
         static let analysisCardSubtitle = Color(hex: "#5a4a18")
+        static let scoreCardBackground1 = Color(hex: "#1d1900")
+        static let scoreCardBackground2 = Color(hex: "#120f00")
+        static let scoreCardTrack = Color(hex: "#2a2000")
+        static let scoreCardBarStart = Color(hex: "#8a6010")
     }
 
     enum Typography {

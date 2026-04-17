@@ -76,7 +76,7 @@ struct DashboardView: View {
             ScoreCardView(
                 score: displayedScore,
                 delta: viewModel.scoreDelta,
-                avgScore: 61
+                avgScore: viewModel.avgScore
             )
 
             sectionLabel("Streak")

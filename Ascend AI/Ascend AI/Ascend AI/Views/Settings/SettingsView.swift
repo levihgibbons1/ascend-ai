@@ -6,10 +6,10 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage("hapticFeedbackEnabled") private var hapticFeedbackEnabled: Bool = true
 
-    private let privacyURL = URL(string: "https://ascendai.app/privacy")!
-    private let tosURL = URL(string: "https://ascendai.app/terms")!
-    private let faqURL = URL(string: "https://ascendai.app/faq")!
-    private let feedbackEmail = "support@ascendai.app"
+    private let privacyURL = URL(string: "https://ascendyourself.com/privacy")!
+    private let tosURL = URL(string: "https://ascendyourself.com/terms")!
+    private let faqURL = URL(string: "https://ascendyourself.com/faq")!
+    private let feedbackEmail = "support@ascendyourself.com"
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
@@ -502,7 +502,7 @@ struct SettingsView: View {
 
 #Preview {
     let vm = SettingsViewModel()
-    vm.userEmail = "levi@ascendai.app"
+    vm.userEmail = "levi@ascendyourself.com"
     vm.isPro = true
     vm.renewalDateString = "May 13, 2026"
     return SettingsView()

@@ -18,6 +18,7 @@ final class ProgressViewModel {
     var allTimeTasks: [AscendTask] = []
     var scoreHistory: [Analysis] = []
     var streak: Int = 0
+    var weekOffset: Int = 0
     var selectedSlot: RoutineSlot = .morning
     var selectedDay: Date? = nil
     var isLoading: Bool = false
@@ -58,15 +59,23 @@ final class ProgressViewModel {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let today = Date()
+        // Find the Monday on or before today, then shift by weekOffset weeks
+        let todayWeekday = calendar.component(.weekday, from: today) // 1=Sun..7=Sat
+        let daysSinceMonday = (todayWeekday + 5) % 7               // 0=Mon..6=Sun
+        let thisMonday = calendar.date(byAdding: .day, value: -daysSinceMonday, to: today) ?? today
+        let weekStart = calendar.date(byAdding: .weekOfYear, value: weekOffset, to: thisMonday) ?? thisMonday
+
+        let initials = ["M", "T", "W", "T", "F", "S", "S"]
         return (0..<7).map { index in
-            let daysBack = 6 - index
-            let day = calendar.date(byAdding: .day, value: -daysBack, to: today) ?? today
-            let dayTasks = weekTaskHistory.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let day = calendar.date(byAdding: .day, value: index, to: weekStart) ?? weekStart
+            let dayTasks = allTimeTasks.filter { calendar.isDate($0.date, inSameDayAs: day) }
             let completed = dayTasks.filter { $0.completed }.count
             let total = dayTasks.count
             let state: DayState
-            if daysBack == 0 {
+            if calendar.isDate(day, inSameDayAs: today) {
                 state = .today
+            } else if day > today {
+                state = .empty
             } else if total == 0 {
                 state = .empty
             } else if completed == total {
@@ -74,9 +83,7 @@ final class ProgressViewModel {
             } else {
                 state = .partial
             }
-            let weekday = calendar.component(.weekday, from: day)
-            let initials = ["S", "M", "T", "W", "T", "F", "S"]
-            return WeekDay(id: index, date: day, initial: initials[weekday - 1],
+            return WeekDay(id: index, date: day, initial: initials[index],
                            state: state, completedCount: completed, totalCount: total)
         }
     }
@@ -88,7 +95,7 @@ final class ProgressViewModel {
     func tasks(for day: Date) -> [AscendTask] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
-        return weekTaskHistory.filter { calendar.isDate($0.date, inSameDayAs: day) }
+        return allTimeTasks.filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 
     var currentScore: Int { scoreHistory.first?.score ?? 0 }

@@ -14,27 +14,29 @@ struct NextAnalysisCardView: View {
         return days >= 7
     }
 
+    private var isFirstScan: Bool { daysSinceLastAnalysis == nil }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("NEXT ANALYSIS")
+            Text(isFirstScan ? "YOUR BASELINE" : "NEXT ANALYSIS")
                 .font(Theme.Typography.caption())
                 .foregroundColor(Theme.Colors.analysisCardLabel)
                 .kerning(1.5)
                 .padding(.bottom, 4)
 
-            Text("Rescan face")
+            Text(isFirstScan ? "Get your score" : "Rescan face")
                 .font(Theme.Typography.bodySmall())
                 .fontWeight(.bold)
                 .foregroundColor(Theme.Colors.accent)
 
-            Text("Track your changes")
+            Text(isFirstScan ? "See where you stand" : "Track your changes")
                 .font(Theme.Typography.caption())
                 .foregroundColor(Theme.Colors.analysisCardSubtitle)
                 .padding(.bottom, 10)
 
             Spacer()
 
-            Text(isUnlocked ? "READY" : "\(daysRemaining) DAYS")
+            Text(isFirstScan ? "START" : (isUnlocked ? "READY" : "\(daysRemaining) DAYS"))
                 .font(Theme.Typography.caption())
                 .fontWeight(.heavy)
                 .foregroundColor(.black)
@@ -60,10 +62,10 @@ struct NextAnalysisCardView: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            guard isUnlocked else { return }
+            guard isUnlocked || isFirstScan else { return }
             onTap()
         }
-        .opacity(isUnlocked ? 1.0 : 0.85)
+        .opacity((isUnlocked || isFirstScan) ? 1.0 : 0.85)
     }
 }
 
